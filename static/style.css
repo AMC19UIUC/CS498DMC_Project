@@ -1,0 +1,235 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #121614;
+  color: #e8e6e1;
+  color-scheme: dark;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+.index {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 48px 28px 64px;
+}
+
+.index h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 150px;
+  padding: 22px;
+  background: #1c221f;
+  border: 1px solid #343c37;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: #8fbfa4;
+}
+
+.card-id {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: #8fbfa4;
+}
+
+.card p {
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.page-question {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.back {
+  align-self: flex-start;
+  flex: none;
+  display: inline-block;
+  width: fit-content;
+  margin: 32px 40px 0;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #b7d4c4;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.question {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 20px 40px 40px;
+}
+
+.question h1 {
+  flex: none;
+  font-size: 1.7rem;
+  margin-bottom: 10px;
+}
+
+.prompt {
+  flex: none;
+  max-width: 680px;
+  line-height: 1.45;
+  margin-bottom: 22px;
+}
+
+.params {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 160px;
+  padding: 20px;
+  background: #1c221f;
+  border: 1px solid #343c37;
+  border-radius: 12px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+}
+
+.fields input {
+  padding: 10px 12px;
+  background: #121614;
+  color: #e8e6e1;
+  border: 1px solid #3d4741;
+  border-radius: 8px;
+  font: inherit;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.no-params {
+  color: #a8aea6;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.params-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2f6f52;
+  color: #f3f7f4;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #3d8a64;
+}
+
+.output {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 28px;
+}
+
+.output h2 {
+  flex: none;
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+}
+
+.output-box {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  background: #1c221f;
+  border: 1px solid #343c37;
+  border-radius: 12px;
+}
+
+.output pre {
+  margin: 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.output pre.error {
+  color: #f0a0a0;
+}
+
+.empty {
+  color: #a8aea6;
+  font-family: "Segoe UI", sans-serif;
+}
+
+@media (max-width: 700px) {
+  .cards {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .back {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .question {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}

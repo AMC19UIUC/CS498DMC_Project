@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q{{ question.number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="page-question">
+  <a class="back" href="{{ url_for('index') }}">← back</a>
+  <main class="question">
+    <h1>Q{{ question.number }}</h1>
+    <p class="prompt">{{ question.prompt }}</p>
+
+    <form class="params" method="post">
+      {% if question.fields %}
+      <div class="fields">
+        {% for field in question.fields %}
+        <label>
+          {{ field.label }}
+          <input
+            type="text"
+            name="{{ field.name }}"
+            value="{{ values.get(field.name, '') }}"
+            placeholder="{{ field.placeholder }}">
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-params">This query has no parameters.</p>
+      {% endif %}
+      <div class="params-footer">
+        <button type="submit">Execute query</button>
+      </div>
+    </form>
+
+    <section class="output">
+      <h2>Output</h2>
+      <div class="output-box">
+        {% if error %}
+        <pre class="error">{{ error }}</pre>
+        {% elif output is not none %}
+        <pre>{{ output }}</pre>
+        {% else %}
+        <p class="empty">Run the query to see output.</p>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

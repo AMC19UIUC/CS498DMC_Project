@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eurovision questions</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="index">
+    <h1>Eurovision questions</h1>
+    <div class="cards">
+      {% for question in questions %}
+      <a class="card" href="{{ url_for(question.endpoint) }}">
+        <span class="card-id">Q{{ question.number }}</span>
+        <p>{{ question.prompt }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </main>
+</body>
+</html>
