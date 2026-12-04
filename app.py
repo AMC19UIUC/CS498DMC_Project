@@ -47,7 +47,12 @@ QUESTIONS = [
         "endpoint": "q1",
         "prompt": "Given a screen name, show that user's tweets and the replies in the thread, oldest first.",
         "fields": [
-            {"name": "screen_name", "label": "Screen name", "placeholder": "blcklcfr"},
+            {
+                "name": "screen_name",
+                "label": "Screen name",
+                "placeholder": "blcklcfr",
+                "default": "blcklcfr",
+            },
         ],
         "call": lambda values: q1_query(db, values["screen_name"]),
     },
@@ -100,19 +105,23 @@ def index():
 
 def show_question(number):
     question = QUESTIONS[number - 1]
-    values = {field["name"]: "" for field in question["fields"]}
+    values = {
+        field["name"]: field.get("default", "")
+        for field in question["fields"]
+    }
     output = None
     error = None
 
     if request.method == "POST":
         for field in question["fields"]:
-            values[field["name"]] = request.form.get(field["name"], "").strip()
+            submitted = request.form.get(field["name"], "").strip()
+            values[field["name"]] = submitted or field.get("default", "")
         try:
             result = question["call"](values)
             if isinstance(result, str):
                 output = result
             else:
-                output = json.dumps(result, indent=2, default=str)
+                output = json.dumps(result, indent=2, default=str, ensure_ascii=False)
         except Exception as exc:
             error = str(exc)
 
