@@ -1,6 +1,3 @@
-from queries.client import init_client
-
-
 def q4_query(db):
     """Return the 100 hashtags that appear in the most tweets.
 

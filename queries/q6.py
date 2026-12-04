@@ -1,6 +1,3 @@
-from queries.client import init_client
-
-
 def q6_query(db):
     """For each verified user who posted, return their tweet-type mix.
 

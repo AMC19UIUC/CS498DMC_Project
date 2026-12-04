@@ -1,6 +1,3 @@
-from queries.client import init_client
-
-
 def q5_query(db):
     """Return sets of three users who have all replied to each other.
 
