@@ -1,3 +1,6 @@
+from queries.client import init_client
+
+
 def q1_query(db, screen_name):
     """Return one user's thread, oldest first.
 
