@@ -63,9 +63,11 @@ QUESTIONS = [
     {
         "number": 3,
         "endpoint": "q3",
-        "prompt": "Find the account that posted the most tweets.",
-        "fields": [],
-        "call": lambda values: q3_query(db),
+        "prompt": "Find the accounts that posted the most tweets.",
+        "fields": [
+            {"name": "max_rows", "label": "Max rows", "placeholder": "1"},
+        ],
+        "call": lambda values: q3_query(db, values["max_rows"]),
     },
     {
         "number": 4,
