@@ -35,7 +35,7 @@ if not host:
     print("MONGO_HOST must be set in .env")
     sys.exit(1)
 
-uri = f"mongodb://{safe_user}:{safe_password}@{host}:27017/?authSource=admin"
+uri = f"mongodb://{safe_user}:{safe_password}@{host}:27017/eurovision?authSource=eurovision"
 client = MongoClient(uri, serverSelectionTimeoutMS=5000)
 db = client["eurovision"]
 
