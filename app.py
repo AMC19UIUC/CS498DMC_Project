@@ -2,11 +2,12 @@ import argparse
 import json
 import os
 import sys
+import urllib.parse
 from flask import Flask, jsonify, render_template, request
 from dotenv import load_dotenv
+from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure
 
-from queries.client import init_client
 from queries.q1 import q1_query
 from queries.q2 import q2_query
 from queries.q3 import q3_query
@@ -16,24 +17,26 @@ from queries.q6 import q6_query
 
 load_dotenv()
 
+db_user = os.environ["DB_USER"]
+db_password = os.environ["DB_PASSWORD"]
+safe_user = urllib.parse.quote_plus(db_user)
+safe_password = urllib.parse.quote_plus(db_password)
+
 parser = argparse.ArgumentParser(description="Eurovision Flask app")
 parser.add_argument(
     "--remote",
     action="store_true",
-    help="Connect to MONGO_HOST from .env and ping it before serving",
+    help="Accepted for compatibility. Startup always uses MONGO_HOST and pings it.",
 )
-args = parser.parse_args()
+parser.parse_args()
 
-if args.remote:
-    host = os.environ.get("MONGO_HOST", "").strip()
-    if not host:
-        print("MONGO_HOST must be set in .env when using --remote")
-        sys.exit(1)
-else:
-    # Default: app is on the same VM as MongoDB.
-    host = "localhost"
+host = os.environ.get("MONGO_HOST", "").strip()
+if not host:
+    print("MONGO_HOST must be set in .env")
+    sys.exit(1)
 
-client = init_client(host)
+uri = f"mongodb://{safe_user}:{safe_password}@{host}:27017/?authSource=admin"
+client = MongoClient(uri, serverSelectionTimeoutMS=5000)
 db = client["eurovision"]
 
 app = Flask(__name__)
@@ -51,9 +54,11 @@ QUESTIONS = [
     {
         "number": 2,
         "endpoint": "q2",
-        "prompt": "Find the country associated with the most tweets.",
-        "fields": [],
-        "call": lambda values: q2_query(db),
+        "prompt": "Find the countries associated with the most tweets.",
+        "fields": [
+            {"name": "max_rows", "label": "Max rows", "placeholder": "1"},
+        ],
+        "call": lambda values: q2_query(db, values["max_rows"]),
     },
     {
         "number": 3,
@@ -102,7 +107,10 @@ def show_question(number):
             values[field["name"]] = request.form.get(field["name"], "").strip()
         try:
             result = question["call"](values)
-            output = json.dumps(result, indent=2, default=str)
+            if isinstance(result, str):
+                output = result
+            else:
+                output = json.dumps(result, indent=2, default=str)
         except Exception as exc:
             error = str(exc)
 
@@ -131,11 +139,10 @@ def health():
 
 
 if __name__ == "__main__":
-    if args.remote:
-        try:
-            db.command("ping")
-        except ConnectionFailure:
-            print(f"Could not reach MongoDB at {host}:27017")
-            sys.exit(1)
-        print(f"Ping ok: connected to MongoDB at {host}:27017")
+    try:
+        db.command("ping")
+    except ConnectionFailure:
+        print(f"Could not reach MongoDB at {host}:27017")
+        sys.exit(1)
+    print(f"Ping ok: connected to MongoDB at {host}:27017")
     app.run(host="0.0.0.0", port=5000, debug=True)

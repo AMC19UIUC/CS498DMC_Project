@@ -21,10 +21,10 @@ MONGO_HOST=database_host
 Start the app:
 
 ```
-python app.py --remote
+python app.py
 ```
 
-`--remote` connects to `MONGO_HOST:27017` with `DB_USER` and `DB_PASSWORD`, pings MongoDB, and then serves the app on port 5000. The process exits if `MONGO_HOST` is missing or the ping fails. Do not commit `.env`.
+`python app.py` and `python app.py --remote` both connect to `MONGO_HOST:27017` with `DB_USER` and `DB_PASSWORD`, ping MongoDB, and then serve the app on port 5000. The process exits if `MONGO_HOST` is missing or the ping fails. Do not commit `.env`.
 
 - `GET /` is the index of six question cards.
 - `GET /q1` through `GET /q6` are the question pages.
@@ -47,17 +47,18 @@ Each question page calls one function in this folder. Implement the query in tha
 
 ## Server Owner Guide
 
-Create a `.env` file in the repo root (next to `app.py`) with the MongoDB account the app should use:
+Create a `.env` file in the repo root (next to `app.py`) with the MongoDB account and host:
 
 ```
 DB_USER=your_mongo_user
 DB_PASSWORD=your_mongo_password
+MONGO_HOST=database_host
 ```
 
-On the VM, start the app against local MongoDB:
+Start the app:
 
 ```
 python app.py
 ```
 
-The app reads `DB_USER` and `DB_PASSWORD` at startup and connects to `localhost:27017` (`authSource=admin`, database `eurovision`). Do not commit `.env`.
+The app reads `DB_USER`, `DB_PASSWORD`, and `MONGO_HOST` at startup, pings `MONGO_HOST:27017` (`authSource=admin`, database `eurovision`), and exits if that ping fails. Do not commit `.env`.

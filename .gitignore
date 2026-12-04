@@ -1,2 +1,3 @@
 setup_script.py
 .env
+__pycache__/
