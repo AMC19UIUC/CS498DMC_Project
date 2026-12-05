@@ -1,7 +1,76 @@
-def q6_query(db):
-    """For each verified user who posted, return their tweet-type mix.
 
-    Include name, screen_name, and the percent that are simple posts,
-    replies, retweets, and quotes.
-    """
-    return {"message": "q6_query is not implemented yet."}
+KINDS = ("simple", "reply", "retweet", "quote")
+
+def classify():
+    signals = [
+        ("retweet", {"$ne": [
+            {"$ifNull": ["$retweet_of_id", None]}, None
+        ]}),
+        ("quote", {"$eq": ["$is_quote_status", True]}),
+        ("reply", {"$ne": [
+            {"$ifNull": ["$reply_to_id", None]}, None
+        ]})
+    ]
+    return {
+        "$switch": {
+            "branches": [
+                {"case": condition, "then": label}
+                for label, condition in signals
+            ],
+            "default": "simple"
+        }
+    }
+
+def q6_query(db):
+    counters = {}
+    for kind in KINDS:
+        counters[kind] = {
+            "$sum": {
+                "$cond": [{"$eq": ["$kind", kind]}, 1, 0]
+            }
+        }
+    pipeline = [
+        {"$match": {"user": {"$exists": True, "$ne": None}}},
+        {"$project": {"user": 1, "kind": classify()}},
+        {"$group": {
+            "_id": "$user",
+            "total": {"$sum": 1},
+            **counters
+        }}
+    ]
+    pipeline += [
+        {"$lookup": {
+            "from": "users",
+            "localField": "_id",
+            "foreignField": "id",
+            "as": "account"
+        }},
+        {"$unwind": "$account"},
+        {"$match": {"account.verified": True}},
+        {"$sort": {"total": -1, "_id": 1}}
+    ]
+
+    answers = []
+
+    for row in db["tweets"].aggregate(pipeline, allowDiskUse=True):
+        total = row["total"]
+        if total < 1:
+            continue
+        split = {kind: row[kind] for kind in KINDS}
+        if sum(split.values()) != total:
+            raise ValueError(f"Counts disagree for user {row['_id']}")
+        profile = row["account"]
+        handle = profile.get("screen_name") or str(row["_id"])
+        portions = {}
+        for kind, count in split.items():
+            portions[kind] = round(count * 100 / total, 2)
+        if abs(sum(portions.values()) - 100) > 0.05:
+            raise ValueError(f"Percentages disagree for {handle}")
+        answers.append({
+            "name": profile.get("name") or handle,
+            "screen_name": handle,
+            "total_tweets": total,
+            "counts": split,
+            "percentages": portions
+        })
+    return answers
