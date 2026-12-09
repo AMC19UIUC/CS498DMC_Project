@@ -62,3 +62,13 @@ python app.py
 ```
 
 The app reads `DB_USER`, `DB_PASSWORD`, and `MONGO_HOST` at startup, pings `MONGO_HOST:27017` (`authSource=admin`, database `eurovision`), and exits if that ping fails. Do not commit `.env`.
+
+## Preprocessing Artifacts
+
+The preprocessing artifacts (`preprocessing_artifacts/`) contain the scripts used to preprocess and load the data. They were not run in this repo, but they essentially just need to be run with valid credentials in a directory with `EVData` with the Eurovision json files unpacked.
+
+**Credentials scrubbed:** the database host and username in `preprocessing_artifacts/ProjectT1_Pt2.py` were replaced with `REDACTED_HOST` and `REDACTED_USER`. The password was never stored in the artifacts (the script reads it from a local `pass.txt`, which is not included). Supply your own values before running.
+
+## Running Queries
+
+The queries are interfaced through Python (`queries/`), so the local UI (`python app.py`) is the default way to run them.
