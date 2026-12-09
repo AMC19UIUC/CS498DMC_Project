@@ -60,7 +60,7 @@ def q6_query(db):
         if total < 1:
             continue
         split = {kind: row[kind] for kind in KINDS}
-        # Every stored post should land in one of these buckets.
+        # Every post should contribute to one category.
         if sum(split.values()) != total:
             raise ValueError(f"Counts disagree for user {row['_id']}")
         profile = row["account"]
@@ -68,7 +68,7 @@ def q6_query(db):
         portions = {}
         for kind, count in split.items():
             portions[kind] = round(count * 100 / total, 2)
-        # Rounding wouldn't shift the sum enough to change the breakdown.
+        # Allow a small difference from rounding each percentage separately.
         if abs(sum(portions.values()) - 100) > 0.05:
             raise ValueError(f"Percentages disagree for {handle}")
         # Keep raw counts so percentages don't hide differences in posting volume.
