@@ -2,6 +2,7 @@
 KINDS = ("simple", "reply", "retweet", "quote")
 
 def classify():
+    # Order decides its label, as a post can have multiple indicators.
     signals = [
         ("retweet", {"$ne": [
             {"$ifNull": ["$retweet_of_id", None]}, None
@@ -22,6 +23,7 @@ def classify():
     }
 
 def q6_query(db):
+    # Build the 4 counters from the same category list used later for percentages.
     counters = {}
     for kind in KINDS:
         counters[kind] = {
@@ -38,6 +40,7 @@ def q6_query(db):
             **counters
         }}
     ]
+    # Count first. Then, look up the account once per author.
     pipeline += [
         {"$lookup": {
             "from": "users",
@@ -57,6 +60,7 @@ def q6_query(db):
         if total < 1:
             continue
         split = {kind: row[kind] for kind in KINDS}
+        # Every stored post should land in one of these buckets.
         if sum(split.values()) != total:
             raise ValueError(f"Counts disagree for user {row['_id']}")
         profile = row["account"]
@@ -64,8 +68,10 @@ def q6_query(db):
         portions = {}
         for kind, count in split.items():
             portions[kind] = round(count * 100 / total, 2)
+        # Rounding wouldn't shift the sum enough to change the breakdown.
         if abs(sum(portions.values()) - 100) > 0.05:
             raise ValueError(f"Percentages disagree for {handle}")
+        # Keep raw counts so percentages don't hide differences in posting volume.
         answers.append({
             "name": profile.get("name") or handle,
             "screen_name": handle,
